@@ -16,7 +16,7 @@ Six generic notebooks, one per strategy. Each has a **Configuration** cell (data
 ```
 notebooks/                six notebooks (one per strategy)
 registry/
-  mcp_registry_abacus.json    MCP registry, 68 calculators (ABACUS datasets)
+  mcp_registry_68.json        MCP registry, 68 calculators (defined from their standard definitions)
 calculators.zip           calculator implementations (unzip to get calculators/)
 data/enriched/
   abacus212_dataset.csv   ABACUS212 (212 samples, enriched)
@@ -31,7 +31,7 @@ Example configuration (first cell of each notebook):
 ```
 DATASET_NAME      = 'abacus212'
 DATASET_FILE      = 'data/enriched/abacus212_dataset.csv'
-MCP_REGISTRY_FILE = 'registry/mcp_registry_abacus.json'
+MCP_REGISTRY_FILE = 'registry/mcp_registry_68.json'
 CALCULATORS_DIR   = 'calculators/'
 ```
 
@@ -58,3 +58,13 @@ Results are written to `results/<strategy>_<dataset>_<model>/`.
 ## Reproducibility
 
 Seed 42, greedy decoding (`do_sample=False`) and 4-bit NF4 quantization in every notebook. See Part A of the *Evaluation protocol* section (identical in all notebooks) and Part B (pipeline-specific denominators and rules).
+
+
+## Numeric matching rule (MCP notebook)
+
+`NUMERIC_MATCH_MODE` in `notebooks/01_mcp_pipeline.ipynb` selects the rule used to match numeric parameters in the extraction metric (PEA). The default, `relative_1pct` (1% relative margin), reproduces the results reported in the paper. `absolute_0.01` applies the absolute rule used in the baseline notebooks, and `either` accepts a value if either rule accepts it.
+
+## Notes on the notebooks
+
+- Dataset-specific extraction hints and calculator-selection hints used for ABACUS212 and ABACUS409 are defined inside the MCP notebook, not in the registry file.
+- In `05_tool_calling.ipynb`, `USE_TYPED_FIELD_SCHEMAS = False` (default): the extraction prompt lists only the parameter names of the selected calculator, as in Zero-Shot Direct.
