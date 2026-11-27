@@ -38,16 +38,16 @@
       }
     },
     "computation_context": {
-      "formula": "CrCl = ((140 - age) \u00d7 adjusted_weight \u00d7 gender_coefficient) / (creatinine \u00d7 72)",
+      "formula": "CrCl = ((140 - age) × adjusted_weight × gender_coefficient) / (creatinine × 72)",
       "gender_coefficient": "1.0 for Male, 0.85 for Female",
       "adjusted_weight_rules": [
-        "Step 1: Calculate BMI = weight(kg) / (height(m))\u00b2",
-        "Step 2: If BMI < 18.5 (underweight) \u2192 use actual body weight",
-        "Step 3: If 18.5 \u2264 BMI \u2264 24.9 (normal) \u2192 use min(IBW, actual weight)",
-        "Step 4: If BMI > 24.9 (overweight/obese) \u2192 use adjusted body weight (ABW)",
-        "IBW formula Male: 50 + 2.3 \u00d7 (height_inches - 60)",
-        "IBW formula Female: 45.5 + 2.3 \u00d7 (height_inches - 60)",
-        "ABW formula: IBW + 0.4 \u00d7 (actual_weight - IBW)"
+        "Step 1: Calculate BMI = weight(kg) / (height(m))²",
+        "Step 2: If BMI < 18.5 (underweight) → use actual body weight",
+        "Step 3: If 18.5 ≤ BMI ≤ 24.9 (normal) → use min(IBW, actual weight)",
+        "Step 4: If BMI > 24.9 (overweight/obese) → use adjusted body weight (ABW)",
+        "IBW formula Male: 50 + 2.3 × (height_inches - 60)",
+        "IBW formula Female: 45.5 + 2.3 × (height_inches - 60)",
+        "ABW formula: IBW + 0.4 × (actual_weight - IBW)"
       ],
       "unit_note": "creatinine must be in mg/dL, weight in kg, age in years",
       "output_unit": "mL/min"
@@ -58,7 +58,7 @@
     "category": "lab test",
     "file_path": "ckd-epi_2021_creatinine.py",
     "function_name": "ckd_epi_2021_explanation",
-    "benchmark_question": "Using the 2021 CKD-EPI Creatinine equation, what is the patient's Glomerular Filtration Rate (GFR) in terms of mL/min/1.73 m\u00b2?",
+    "benchmark_question": "Using the 2021 CKD-EPI Creatinine equation, what is the patient's Glomerular Filtration Rate (GFR) in terms of mL/min/1.73 m²?",
     "required_fields": {
       "sex": {
         "display_name": "sex",
@@ -80,12 +80,12 @@
       }
     },
     "computation_context": {
-      "formula": "GFR = 142 \u00d7 min(Scr/\u03ba,1)^\u03b1 \u00d7 max(Scr/\u03ba,1)^(-1.200) \u00d7 0.9938^Age",
-      "sex_adjustment": "Female: \u00d7 1.012",
+      "formula": "GFR = 142 × min(Scr/κ,1)^α × max(Scr/κ,1)^(-1.200) × 0.9938^Age",
+      "sex_adjustment": "Female: × 1.012",
       "kappa": "0.7 for Female, 0.9 for Male",
       "alpha": "-0.241 for Female, -0.302 for Male",
       "unit_note": "creatinine in mg/dL, age in years",
-      "output_unit": "mL/min/1.73m\u00b2"
+      "output_unit": "mL/min/1.73m²"
     }
   },
   "CHA2DS2-VASc Score for Atrial Fibrillation Stroke Risk": {
@@ -146,7 +146,7 @@
     },
     "computation_context": {
       "scoring": {
-        "age": "<65=0pts, 65-74=1pt, \u226575=2pts",
+        "age": "<65=0pts, 65-74=1pt, ≥75=2pts",
         "sex": "Male=0pt, Female=1pt",
         "chf": "No=0pt, Yes=1pt",
         "hypertension": "No=0pt, Yes=1pt",
@@ -179,8 +179,8 @@
       }
     },
     "computation_context": {
-      "formula": "MAP = (2 \u00d7 diastolic + systolic) / 3  OR  MAP = diastolic + (pulse_pressure / 3)",
-      "alternative": "MAP = diastolic + 1/3 \u00d7 (systolic - diastolic)",
+      "formula": "MAP = (2 × diastolic + systolic) / 3  OR  MAP = diastolic + (pulse_pressure / 3)",
+      "alternative": "MAP = diastolic + 1/3 × (systolic - diastolic)",
       "output_unit": "mmHg"
     }
   },
@@ -189,7 +189,7 @@
     "category": "physical",
     "file_path": "bmi_calculator.py",
     "function_name": "bmi_calculator_explanation",
-    "benchmark_question": "What is the patient's body mass mass index (BMI)? Your answer should be in terms of kg/m\u00b2.",
+    "benchmark_question": "What is the patient's body mass mass index (BMI)? Your answer should be in terms of kg/m².",
     "required_fields": {
       "height": {
         "display_name": "height",
@@ -205,9 +205,9 @@
       }
     },
     "computation_context": {
-      "formula": "BMI = weight(kg) / (height(m))\u00b2",
+      "formula": "BMI = weight(kg) / (height(m))²",
       "unit_note": "height must be converted to meters: height_m = height_cm / 100",
-      "output_unit": "kg/m\u00b2"
+      "output_unit": "kg/m²"
     }
   },
   "Calcium Correction for Hypoalbuminemia": {
@@ -231,7 +231,7 @@
       }
     },
     "computation_context": {
-      "formula": "Corrected Calcium = measured_calcium + 0.8 \u00d7 (4.0 - albumin)",
+      "formula": "Corrected Calcium = measured_calcium + 0.8 × (4.0 - albumin)",
       "normal_albumin": "4.0 g/dL",
       "unit_note": "calcium in mg/dL, albumin in g/dL",
       "output_unit": "mg/dL"
@@ -318,7 +318,7 @@
     "category": "lab test",
     "file_path": "mdrd_gfr.py",
     "function_name": "mrdr_gfr_explanation",
-    "benchmark_question": "Using the MDRD GFR Equation, what is the patient's Glomerular Filtration Rate (GFR) in terms of mL/min/1.73 m\u00b2? If the patient is black, please use the MDRD GFR Equation for blacks.",
+    "benchmark_question": "Using the MDRD GFR Equation, what is the patient's Glomerular Filtration Rate (GFR) in terms of mL/min/1.73 m²? If the patient is black, please use the MDRD GFR Equation for blacks.",
     "required_fields": {
       "age": {
         "display_name": "age",
@@ -346,11 +346,11 @@
       }
     },
     "computation_context": {
-      "formula": "GFR = 175 \u00d7 (creatinine)^(-1.154) \u00d7 (age)^(-0.203) \u00d7 (0.742 if Female) \u00d7 (1.212 if Black)",
+      "formula": "GFR = 175 × (creatinine)^(-1.154) × (age)^(-0.203) × (0.742 if Female) × (1.212 if Black)",
       "race_note": "multiply by 1.212 only if patient is Black",
       "sex_note": "multiply by 0.742 only if Female",
       "unit_note": "creatinine in mg/dL",
-      "output_unit": "mL/min/1.73m\u00b2"
+      "output_unit": "mL/min/1.73m²"
     }
   },
   "Ideal Body Weight": {
@@ -374,8 +374,8 @@
       }
     },
     "computation_context": {
-      "formula_male": "IBW = 50 + 2.3 \u00d7 (height_inches - 60)",
-      "formula_female": "IBW = 45.5 + 2.3 \u00d7 (height_inches - 60)",
+      "formula_male": "IBW = 50 + 2.3 × (height_inches - 60)",
+      "formula_female": "IBW = 45.5 + 2.3 × (height_inches - 60)",
       "unit_note": "height must be in inches: height_inches = height_cm / 2.54",
       "output_unit": "kg"
     }
@@ -401,7 +401,7 @@
       }
     },
     "computation_context": {
-      "formula": "QTc = QT / \u221a(RR interval)",
+      "formula": "QTc = QT / √(RR interval)",
       "rr_interval": "RR = 60 / heart_rate  (in seconds)",
       "output_unit": "ms"
     }
@@ -706,11 +706,11 @@
         "display_name": "Platelet count",
         "param_key": "platelet_count",
         "type": "numeric",
-        "unit": "\u00b5L"
+        "unit": "µL"
       }
     },
     "computation_context": {
-      "formula": "FIB-4 = (age \u00d7 AST) / (platelet_count \u00d7 \u221aALT)",
+      "formula": "FIB-4 = (age × AST) / (platelet_count × √ALT)",
       "unit_note": "platelet_count in 10^9/L, ALT and AST in U/L",
       "output_unit": "score (dimensionless)"
     }
@@ -773,7 +773,7 @@
     },
     "computation_context": {
       "formula": "4-2-1 rule: 4 mL/kg/hr for first 10kg + 2 mL/kg/hr for next 10kg + 1 mL/kg/hr for remaining kg",
-      "example": "70kg patient: 4\u00d710 + 2\u00d710 + 1\u00d750 = 40+20+50 = 110 mL/hr",
+      "example": "70kg patient: 4×10 + 2×10 + 1×50 = 40+20+50 = 110 mL/hr",
       "output_unit": "mL/hr"
     }
   },
@@ -790,8 +790,8 @@
         "type": "numeric",
         "unit": "mg/dL"
       },
-      "Continuous veno-venous hemodialysis for \u226524 hours in the past week": {
-        "display_name": "Continuous veno-venous hemodialysis for \u226524 hours in the past week",
+      "Continuous veno-venous hemodialysis for ≥24 hours in the past week": {
+        "display_name": "Continuous veno-venous hemodialysis for ≥24 hours in the past week",
         "param_key": "cvvhd",
         "type": "boolean",
         "values": "True or False"
@@ -821,9 +821,9 @@
       }
     },
     "computation_context": {
-      "formula_step1": "MELD = 4.4 \u00d7 ln(max(INR, 1)) + 9.57 \u00d7 ln(max(creatinine, 1)) + 3.78 \u00d7 ln(max(bilirubin, 1)) + 6.43",
+      "formula_step1": "MELD = 4.4 × ln(max(INR, 1)) + 9.57 × ln(max(creatinine, 1)) + 3.78 × ln(max(bilirubin, 1)) + 6.43",
       "creatinine_cap": "If on dialysis (cvvhd OR dialysis_twice), set creatinine = 4.0. Cap creatinine at 4.0 max.",
-      "formula_step2": "MELD-Na = MELD + 1.32 \u00d7 (137 - sodium) - [0.033 \u00d7 MELD \u00d7 (137 - sodium)]",
+      "formula_step2": "MELD-Na = MELD + 1.32 × (137 - sodium) - [0.033 × MELD × (137 - sodium)]",
       "sodium_cap": "Cap sodium: min=125, max=137 mEq/L before applying formula",
       "output_unit": "score"
     }
@@ -914,7 +914,7 @@
       }
     },
     "computation_context": {
-      "formula": "Corrected Sodium = measured_sodium + 0.024 \u00d7 (glucose - 100)  [Hillier 1999]",
+      "formula": "Corrected Sodium = measured_sodium + 0.024 × (glucose - 100)  [Hillier 1999]",
       "alternative_old": "Old formula: + 1.6 per 100 mg/dL glucose above 100",
       "output_unit": "mEq/L"
     }
@@ -1012,7 +1012,7 @@
       }
     },
     "computation_context": {
-      "formula": "Serum Osmolality = 2 \u00d7 sodium + (glucose / 18) + (BUN / 2.8)",
+      "formula": "Serum Osmolality = 2 × sodium + (glucose / 18) + (BUN / 2.8)",
       "alcohol_note": "alcohol contribution = 0 unless specified",
       "output_unit": "mOsm/kg"
     }
@@ -1034,11 +1034,11 @@
         "display_name": "Insulin",
         "param_key": "insulin",
         "type": "numeric",
-        "unit": "\u00b5IU/mL"
+        "unit": "µIU/mL"
       }
     },
     "computation_context": {
-      "formula": "HOMA-IR = (fasting_glucose_mg_dL \u00d7 fasting_insulin_\u00b5U_mL) / 405",
+      "formula": "HOMA-IR = (fasting_glucose_mg_dL × fasting_insulin_µU_mL) / 405",
       "output_unit": "score"
     }
   },
@@ -1237,9 +1237,9 @@
       }
     },
     "computation_context": {
-      "formula": "FWD = TBW \u00d7 ((sodium / 140) - 1)",
-      "tbw_male": "TBW = 0.6 \u00d7 weight_kg",
-      "tbw_female": "TBW = 0.5 \u00d7 weight_kg",
+      "formula": "FWD = TBW × ((sodium / 140) - 1)",
+      "tbw_male": "TBW = 0.6 × weight_kg",
+      "tbw_female": "TBW = 0.5 × weight_kg",
       "output_unit": "liters"
     }
   },
@@ -1363,7 +1363,7 @@
       }
     },
     "computation_context": {
-      "formula": "FENa = (urine_sodium \u00d7 serum_creatinine) / (serum_sodium \u00d7 urine_creatinine) \u00d7 100",
+      "formula": "FENa = (urine_sodium × serum_creatinine) / (serum_sodium × urine_creatinine) × 100",
       "output_unit": "percentage %"
     }
   },
@@ -1472,8 +1472,8 @@
         "type": "numeric",
         "unit": "beats per minute"
       },
-      "O\u2082 saturation percentage": {
-        "display_name": "O\u2082 saturation percentage",
+      "O₂ saturation percentage": {
+        "display_name": "O₂ saturation percentage",
         "param_key": "oxygen_sat",
         "type": "numeric",
         "unit": "%"
@@ -1608,7 +1608,7 @@
       }
     },
     "computation_context": {
-      "formula": "QTc = QT + 0.154 \u00d7 (1 - RR)",
+      "formula": "QTc = QT + 0.154 × (1 - RR)",
       "rr_interval": "RR = 60 / heart_rate (in seconds)",
       "output_unit": "ms"
     }
@@ -1634,7 +1634,7 @@
       }
     },
     "computation_context": {
-      "formula": "QTc = QT + 1.75 \u00d7 (heart_rate - 60)",
+      "formula": "QTc = QT + 1.75 × (heart_rate - 60)",
       "output_unit": "ms"
     }
   },
@@ -1659,7 +1659,7 @@
       }
     },
     "computation_context": {
-      "formula": "QTc = QT \u00d7 (120 + heart_rate) / 180",
+      "formula": "QTc = QT × (120 + heart_rate) / 180",
       "output_unit": "ms"
     }
   },
@@ -1668,7 +1668,7 @@
     "category": "physical",
     "file_path": "bsa_calculator.py",
     "function_name": "bsa_calculator_explanation",
-    "benchmark_question": "What is the patient's body surface area? Please output your answer in terms of m\u00b2.",
+    "benchmark_question": "What is the patient's body surface area? Please output your answer in terms of m².",
     "required_fields": {
       "weight": {
         "display_name": "weight",
@@ -1684,8 +1684,8 @@
       }
     },
     "computation_context": {
-      "formula": "BSA = \u221a(height_cm \u00d7 weight_kg / 3600)  [Mosteller formula]",
-      "output_unit": "m\u00b2"
+      "formula": "BSA = √(height_cm × weight_kg / 3600)  [Mosteller formula]",
+      "output_unit": "m²"
     }
   },
   "Adjusted Body Weight": {
@@ -1715,7 +1715,7 @@
       }
     },
     "computation_context": {
-      "formula": "ABW = IBW + 0.4 \u00d7 (actual_weight - IBW)",
+      "formula": "ABW = IBW + 0.4 × (actual_weight - IBW)",
       "prerequisite": "Calculate IBW first using Devine formula",
       "output_unit": "kg"
     }
@@ -1815,7 +1815,7 @@
       }
     },
     "computation_context": {
-      "formula": "Corrected AG = AG + 2.5 \u00d7 (4 - albumin)",
+      "formula": "Corrected AG = AG + 2.5 × (4 - albumin)",
       "where": "AG = sodium - chloride - bicarbonate",
       "output_unit": "mEq/L"
     }
@@ -2221,7 +2221,7 @@
         "display_name": "Platelet count",
         "param_key": "platelet_count",
         "type": "numeric",
-        "unit": "\u00b5L"
+        "unit": "µL"
       },
       "Glasgow Coma Score": {
         "display_name": "Glasgow Coma Score",
@@ -2567,7 +2567,7 @@
       }
     },
     "computation_context": {
-      "formula": "Target Weight = target_BMI \u00d7 (height_m)\u00b2",
+      "formula": "Target Weight = target_BMI × (height_m)²",
       "output_unit": "kg"
     }
   },
@@ -2576,7 +2576,7 @@
     "category": "dosage",
     "file_path": "mme.py",
     "function_name": "mme_explanation",
-    "benchmark_question": "Based on the number of doses per day and the quantity of different doses, what is the patient's daily Morphine Miligram Equivalents (MME)? You should use the conversions from the CDC Clinical Practice Guideline for Prescribing Opioids for Pain \u2014 United States, 2022.",
+    "benchmark_question": "Based on the number of doses per day and the quantity of different doses, what is the patient's daily Morphine Miligram Equivalents (MME)? You should use the conversions from the CDC Clinical Practice Guideline for Prescribing Opioids for Pain — United States, 2022.",
     "required_fields": {
       "Methadone Dose": {
         "display_name": "Methadone Dose",
@@ -2606,7 +2606,7 @@
         "display_name": "FentaNYL buccal Dose",
         "param_key": "FentaNYL buccal Dose",
         "type": "numeric",
-        "unit": "\u00b5g"
+        "unit": "µg"
       },
       "FentaNYL buccal Dose Per Day": {
         "display_name": "FentaNYL buccal Dose Per Day",
@@ -3346,8 +3346,8 @@
   "SIRS, Sepsis, and Septic Shock Criteria": {
     "calculator_name": "SIRS, Sepsis, and Septic Shock Criteria",
     "category": "severity",
-    "file_path": "sirs_criteria.py",
-    "function_name": "sirs_criteria_explanation",
+    "file_path": "sirs_sepsis_septic_shock.py",
+    "function_name": "sirs_sepsis_septic_shock_explanation",
     "benchmark_question": "How many SIRS criteria does the patient meet?",
     "required_fields": {
       "Temperature": {
@@ -3372,7 +3372,7 @@
         "display_name": "White blood cell count",
         "param_key": "wbc",
         "type": "numeric",
-        "unit": "\u00b5L"
+        "unit": "µL"
       }
     },
     "computation_context": {
