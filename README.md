@@ -4,7 +4,7 @@ Six generic notebooks, one per strategy. Each has a **Configuration** cell (data
 
 | File | Strategy |
 |---|---|
-| `notebooks/01_mcp_pipeline.ipynb` | MCP (proposed): registry-based selection, schema-guided extraction, deterministic computation on the MCP server |
+| `notebooks/01_mcp_pipeline.ipynb` | MCP (proposed): registry as reference for selection and extraction, deterministic computation on the MCP server |
 | `notebooks/02_zero_shot_direct.ipynb` | Zero-Shot Direct |
 | `notebooks/03_zero_shot_cot.ipynb` | Zero-Shot Chain-of-Thought |
 | `notebooks/04_one_shot_cot.ipynb` | One-Shot Chain-of-Thought |
@@ -60,11 +60,16 @@ Results are written to `results/<strategy>_<dataset>_<model>/`.
 Seed 42, greedy decoding (`do_sample=False`) and 4-bit NF4 quantization in every notebook. See Part A of the *Evaluation protocol* section (identical in all notebooks) and Part B (pipeline-specific denominators and rules).
 
 
-## Numeric matching rule (MCP notebook)
+## Numeric matching rule (all notebooks)
 
-`NUMERIC_MATCH_MODE` in `notebooks/01_mcp_pipeline.ipynb` selects the rule used to match numeric parameters in the extraction metric (PEA). The default, `relative_1pct` (1% relative margin), reproduces the results reported in the paper. `absolute_0.01` applies the absolute rule used in the baseline notebooks, and `either` accepts a value if either rule accepts it.
+All six notebooks use the same numeric rule for the extraction metric (PEA) and for the computed answer: whole numbers are matched with a 1% relative tolerance, decimals with an absolute tolerance of 0.01, and a ground-truth value of 0 requires |prediction| < 0.01 (a small epsilon of 1e-9 is added to avoid floating-point effects). For dosage fields the drug name must match and the dose follows the same rule. `ROUNDING_TOLERANCE` is used only to separate Rounding errors from Arithmetic errors in the error analysis.
 
 ## Notes on the notebooks
 
-- Dataset-specific extraction hints and calculator-selection hints used for ABACUS212 and ABACUS409 are defined inside the MCP notebook, not in the registry file.
-- In `05_tool_calling.ipynb`, `USE_TYPED_FIELD_SCHEMAS = False` (default): the extraction prompt lists only the parameter names of the selected calculator, as in Zero-Shot Direct.
+- The selection, extraction and computation prompts follow the same pattern in all six notebooks (same system/user layout); only the information given to the model differs. The prompts are listed in Appendix A of the paper.
+- Zero-Shot Direct, Zero-Shot CoT, One-Shot CoT and Tool Calling do not give the model the parameter names of the calculator. RAG + CI and MCP give the retrieved calculator information / registry entry to the model as a reference.
+- In `05_tool_calling.ipynb`, `USE_TYPED_FIELD_SCHEMAS = False` (default), so no typed field schema is passed to the model.
+- In `06_rag_ci.ipynb` the model writes Python code for the retrieved formula and the code is executed in a separate local process (10 s timeout); the last printed number is the answer. A failed run counts as incorrect.
+- In the MCP notebook, the patient note is cut to its first 400 characters (MedCalc-Bench) or 1,800 characters (ABACUS212, ABACUS409) in the selection prompt.
+- The MCP notebook contains additions that the baselines do not have (disambiguation hints and aliases, ABACUS212 name overrides, multiple-choice re-extraction of categorical fields, exclusion of structurally mismatched calculators from PEA/CCA, removal of output-only fields, threshold-derived comparison, ground-truth unit conversion, synthetic blood pressure for SOFA on ABACUS409). They are listed in the *Evaluation protocol* section of that notebook. Dataset-specific hints are defined inside the notebook, not in the registry file.
+- No end-to-end metric is computed. CSA, PEA and CCA are reported separately (CCA is conditional: baselines over samples with correct selection, MCP over samples with correct extraction).
