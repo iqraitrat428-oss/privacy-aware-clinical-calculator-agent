@@ -1,3 +1,4 @@
+# Versions are not pinned; the exact package versions of the reported runs were not recorded.
 torch
 transformers
 accelerate
