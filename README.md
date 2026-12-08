@@ -1,10 +1,10 @@
-# A Privacy-Preserving AI Agent for Clinical Calculators
+# A Privacy-Aware AI Agent for Clinical Calculators
 
-Code, registry and enriched data for the paper *A Privacy-Preserving AI Agent for Clinical Calculators (MCP and Small Language Models)*.
+Code, registry and enriched data for the paper *A Privacy-Aware AI Agent for Clinical Calculators (MCP and Small Language Models)*.
 
 A small language model (SLM) running on local hardware reads a clinical note, selects a calculator, and extracts its parameters. The calculation is then done either by the model itself (baselines) or by deterministic calculator code called through a Model Context Protocol (MCP) server (proposed pipeline). Each stage is scored separately, and end-to-end accuracy is reported over all samples.
 
-"Privacy-preserving" is used in a narrow sense only: **data locality**. Patient text is processed on site and is not sent to an external service. Privacy was not evaluated beyond this design property (no threat model, no audit of logs or network traffic, no prompt-injection test).
+"Privacy-aware" is used in a narrow sense only: **data locality**. Patient text is processed on site and is not sent to an external service. Privacy was not evaluated beyond this design property (no threat model, no audit of logs or network traffic, no prompt-injection test).
 
 This is a benchmark study. The results do not show clinical effectiveness or safety.
 
@@ -74,10 +74,10 @@ N is the number of samples. S is the set of samples whose selected calculator eq
 |---|---|---|
 | CSA, calculator selection accuracy | `\|S\| / N` | all N samples in the denominator; an output without a usable calculator name, a malformed output, or one that cannot be normalized counts as a failure |
 | PEA, parameter extraction accuracy | matched parameters / ground-truth parameters, over the samples in S | scored per parameter |
-| CCA, calculator calculation accuracy | `\|C\| / \|D\|` | D = S for the baselines (the SLM computes); D = E for MCP (the server runs the calculator only for complete, valid parameter sets) |
+| CCA, calculator calculation accuracy | `\|C\| / \|D\|` | D = S for all six pipelines; in MCP the server runs the calculator only for complete, valid parameter sets, and the other samples of S count as wrong |
 | E2E, end-to-end accuracy | `\|C\| / N` | C = samples with the correct calculator and a correct final answer; failures at any stage count |
 
-The denominators of CCA differ between the baselines and MCP, so CCA is not compared across the two groups. Cross-pipeline comparison uses CSA, PEA and E2E. The notebooks compute E2E exactly from the per-sample results (`per_sample_evaluation.csv`); for the baselines E2E = CSA x CCA / 100.
+CSA, PEA, CCA and E2E use the same definitions and denominators in all six pipelines. The notebooks compute E2E exactly from the per-sample results (`per_sample_evaluation.csv`); E2E = CSA x CCA / 100 for every pipeline.
 
 ### Numeric matching rule (all six notebooks)
 
