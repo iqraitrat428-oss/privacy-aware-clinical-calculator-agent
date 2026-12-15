@@ -12,7 +12,7 @@ This is a benchmark study. The results do not show clinical effectiveness or saf
 
 | Notebook | Configuration | Who computes the answer |
 |---|---|---|
-| `notebooks/01_mcp_pipeline.ipynb` | MCP (proposed) | calculator code on the MCP server |
+| `notebooks/01_mcp_pipeline.ipynb` | MCP (proposed); one notebook for MedCalc-Bench, ABACUS212 and ABACUS409 | calculator code on the MCP server |
 | `notebooks/02_zero_shot_direct.ipynb` | Zero-Shot Direct | the SLM |
 | `notebooks/03_zero_shot_cot.ipynb` | Zero-Shot Chain-of-Thought | the SLM |
 | `notebooks/04_one_shot_cot.ipynb` | One-Shot Chain-of-Thought | the SLM |
@@ -66,6 +66,8 @@ MODEL_ID          = '<hugging-face-model-id>'
 
 Results are written to `results/<configuration>_<dataset>_<model>/`.
 
+**MCP notebook (`01_mcp_pipeline.ipynb`).** It contains the three datasets as three blocks. Its Configuration cell has only two settings: `RUN_DATASET` (`'medcalc'`, `'abacus212'` or `'abacus409'`) and `CONFIG_MODEL_ID` (Hugging Face model id). Only the cells of the chosen dataset run; the blocks of the other datasets are skipped. The notebook looks for its input files by name, in the Kaggle input folder, in `/content` or in the current folder: `mcp_registry_v3*.json` (the registry; in this repository `registry/mcp_registry_68.json`, so copy or rename it), `calculators_complete_FIXED.zip` (the calculators; in this repository `calculators.zip`, so copy or rename it), and `medcalc_bench_dataset.csv`, `ABACUS212.csv` or `ABACUS409.csv`. If a file is missing, the block stops with a message. A failing sample is logged and counted as wrong, and the run continues; partial files are saved every 25 samples. The output folder contains the summary, category-wise, calculator-wise and parameter-wise tables, the per-sample file and the error analysis.
+
 ## Metrics
 
 N is the number of samples. S is the set of samples whose selected calculator equals the ground-truth calculator. E is the set of samples in S whose ground-truth parameters were all extracted correctly. A final answer is correct when it lies in the dataset interval [lower limit, upper limit].
@@ -74,14 +76,14 @@ N is the number of samples. S is the set of samples whose selected calculator eq
 |---|---|---|
 | CSA, calculator selection accuracy | `\|S\| / N` | all N samples in the denominator; an output without a usable calculator name, a malformed output, or one that cannot be normalized counts as a failure |
 | PEA, parameter extraction accuracy | matched parameters / ground-truth parameters, over the samples in S | scored per parameter |
-| CCA, calculator calculation accuracy | `\|C\| / \|D\|` | D = S for all six pipelines; in MCP the server runs the calculator only for complete, valid parameter sets, and the other samples of S count as wrong |
+| CCA, calculator calculation accuracy | `\|C\| / \|D\|` | D = S for all six pipelines; in MCP the server runs the calculator on every correctly selected sample (all of S), also when a parameter was extracted wrongly, so that a wrong parameter can still give a correct final answer; a sample whose call cannot be executed (no valid arguments, technical failure) counts as wrong |
 | E2E, end-to-end accuracy | `\|C\| / N` | C = samples with the correct calculator and a correct final answer; failures at any stage count |
 
-CSA, PEA, CCA and E2E use the same definitions and denominators in all six pipelines. The notebooks compute E2E exactly from the per-sample results (`per_sample_evaluation.csv`); E2E = CSA x CCA / 100 for every pipeline.
+CSA, PEA, CCA and E2E use the same definitions and denominators in all six pipelines. The notebooks compute E2E exactly from the per-sample results (`per_sample_evaluation.csv` in the baseline notebooks, `per_sample_MCP_<dataset>.csv` in the MCP notebook); E2E = CSA x CCA / 100 for every pipeline.
 
 ### Numeric matching rule (all six notebooks)
 
-Used for parameter extraction (PEA) in every notebook: if the ground-truth value is a whole number, the extracted value must be within 1% relative difference; if it has decimals, the absolute difference must be at most 0.01; if the ground truth is 0, the extracted value must be below 0.01 in absolute value. A small epsilon (1e-9) avoids floating-point effects. Dosage fields need the same drug name and a dose that satisfies the same rule. Dates and categorical values must match exactly after normalization.
+Used for parameter extraction (PEA) in every notebook: if the ground-truth value is a whole number, the extracted value must be within 1% relative difference; if it has decimals, the absolute difference must be at most 0.01; if the ground truth is 0, the extracted value must be below 0.01 in absolute value. A small epsilon (1e-9) avoids floating-point effects. Dosage fields need the same drug name and a dose that satisfies the same rule (the MCP notebook uses exactly this rule, with no separate dosage tolerance). Dates and categorical values must match exactly after normalization.
 
 ## Error taxonomy (Table 3 of the paper)
 
@@ -136,6 +138,8 @@ Prompts follow the same system/user pattern in all six notebooks; only the infor
 The MCP notebook contains additions that the baseline notebooks do not have, and their separate effect was not measured: dataset-specific disambiguation hints and aliases and ABACUS212 name overrides (selection); samples of calculators with a structural mismatch (ABACUS212: MME, GAD-7, PHQ-9, Steroid Conversion; ABACUS409: GAD-7) count in CSA, are not scored in PEA, and stay in the CCA denominator S as wrong (they are never E2E successes); output-only ground-truth fields are removed before matching; threshold-derived fields are compared through the threshold; the ground truth is converted to the registry unit; categorical fields on the ABACUS datasets are re-extracted as multiple-choice questions; for ABACUS409 a synthetic blood-pressure value is injected for SOFA when only the hypotension flag is present; a diastolic-pressure default is used for CURB-65. They are listed in the *Evaluation protocol* section of `01_mcp_pipeline.ipynb`. Dataset-specific hints are defined inside the notebook, not in the registry file.
 
 In the MCP notebook the patient note is cut to its first 400 characters (MedCalc-Bench) or 1,800 characters (ABACUS212, ABACUS409) in the selection prompt.
+
+Unlike the baselines, the MCP notebook runs the calculator on every correctly selected sample and not only on the samples whose parameters were all extracted correctly. The statements above about the MCP notebook describe the code in this release; the exact input file names and the output file names of the MCP notebook differ from those of the baseline notebooks, as stated in the Setup section.
 
 ## Limits
 
