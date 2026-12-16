@@ -1,10 +1,10 @@
-# A Privacy-Aware AI Agent for Clinical Calculators
+# A Privacy-Preserving AI Agent for Clinical Calculators
 
-Code, registry and enriched data for the paper *A Privacy-Aware AI Agent for Clinical Calculators (MCP and Small Language Models)*.
+Code, registry and enriched data for the paper *A Privacy-Preserving AI Agent for Clinical Calculators (MCP and Small Language Models)*.
 
 A small language model (SLM) running on local hardware reads a clinical note, selects a calculator, and extracts its parameters. The calculation is then done either by the model itself (baselines) or by deterministic calculator code called through a Model Context Protocol (MCP) server (proposed pipeline). Each stage is scored separately, and end-to-end accuracy is reported over all samples.
 
-"Privacy-aware" is used in a narrow sense only: **data locality**. Patient text is processed on site and is not sent to an external service. Privacy was not evaluated beyond this design property (no threat model, no audit of logs or network traffic, no prompt-injection test).
+"Privacy-preserving" is used in a narrow sense only: **data locality**. Patient text is processed on site and is not sent to an external service. This is how earlier studies use the term for small or open-source models that run locally or on the device.
 
 This is a benchmark study. The results do not show clinical effectiveness or safety.
 
