@@ -85,7 +85,7 @@ CSA, PEA, CCA and E2E use the same definitions and denominators in all six pipel
 
 Used for parameter extraction (PEA) in every notebook: if the ground-truth value is a whole number, the extracted value must be within 1% relative difference; if it has decimals, the absolute difference must be at most 0.01; if the ground truth is 0, the extracted value must be below 0.01 in absolute value. A small epsilon (1e-9) avoids floating-point effects. Dosage fields need the same drug name and a dose that satisfies the same rule (the MCP notebook uses exactly this rule, with no separate dosage tolerance). Dates and categorical values must match exactly after normalization.
 
-## Error taxonomy (Table 3 of the paper)
+## Error taxonomy (Table 4 of the paper)
 
 Every incorrect sample is assigned by deterministic rules to eight types, identical in all notebooks (cell *Error taxonomy*). The extraction rules are applied in the order listed.
 
@@ -100,11 +100,11 @@ Every incorrect sample is assigned by deterministic rules to eight types, identi
 | Rounding Error | per sample | E | answer outside the accepted interval by no more than tau (0.05 for answers with at most one decimal, 0.005 for two decimals) |
 | Arithmetic Error | per sample | E | calculator and all parameters correct, answer outside the interval, no rounding case |
 
-Rounding and Arithmetic errors are only assigned to samples in E. The notebook saves each count, the denominators, the count per 100 samples and the percentage of its own denominator in `error_summary.json`. These rules are an operationalization of the framework of Wang et al. (2025); they were not validated on a manually reviewed subset. Technical failures of the MCP calculator call are wrong in CCA but are not one of the eight types (they are counted separately as `technical_errors`).
+Rounding and Arithmetic errors are only assigned to samples in E. The notebook saves each count, the denominators, the count per 100 samples and the percentage of its own denominator in `error_summary.json`. These rules are an operationalization of the framework of Wang et al. (2025). To check them, a stratified random sample of 100 errors from the pipeline runs (14 to 16 per error type) was reviewed by one clinician, who did not see the label assigned by the rules; the agreement with the labels of the rules is 79% (Section 4.3 of the paper). Technical failures of the MCP calculator call are wrong in CCA but are not one of the eight types (they are counted separately as `technical_errors`).
 
 ## Output normalization (PHONA)
 
-PHONA-S (selection output) and PHONA-E (parameter output) are rule-based normalizers, not language models. They use string matching, fuzzy matching against the list of known tools or registry names, unit and number parsing, and synonym maps. They never see the ground truth. Fuzzy matching (`difflib.get_close_matches`) is used only to map an alternative name to a name that exists in the tool list or registry: cutoff `FUZZY_CUTOFF_CALCULATOR = 0.85` for calculator names and `FUZZY_CUTOFF_PARAMETER = 0.88` for parameter names in the baselines. It is not used to replace the calculator or parameter the model chose with a different one. How often the normalizers changed an output was not measured, and raw (un-normalized) accuracy is not reported.
+PHONA-S (selection output) and PHONA-E (parameter output) are rule-based normalizers, not language models. They use string matching, fuzzy matching against the list of known tools or registry names, unit and number parsing, and synonym maps. They never see the ground truth. Fuzzy matching (`difflib.get_close_matches`) is used only to map an alternative name to a name that exists in the tool list or registry: cutoff `FUZZY_CUTOFF_CALCULATOR = 0.85` for calculator names and `FUZZY_CUTOFF_PARAMETER = 0.88` for parameter names in the baselines. It is not used to replace the calculator or parameter the model chose with a different one. Over the 21 MCP runs (11,963 samples), PHONA-S changed the calculator name returned by the model in 3,024 samples: in 2,692 of them a wrong raw name became the correct registry name, in 332 the name stayed wrong, and in none did a correct raw name become wrong. The accuracy of the MCP pipeline with and without the normalizers is reported in the paper (Appendix D).
 
 Some fallbacks are executor-level and use looser cutoffs (for example 0.5 and 0.8 when the tool executor of Zero-Shot Direct and Tool Calling formats inputs, and 0.5 / 0.6 for categorical values in the MCP server). They are listed in the *Evaluation protocol* section of the notebooks.
 
@@ -128,7 +128,7 @@ The MCP notebook builds one JSON-Schema-style description per calculator from th
 | Seed | 42 (Python `random`, NumPy, PyTorch, CUDA) |
 | Decoding | greedy (`do_sample=False`), no temperature, top-p or top-k |
 | Quantization | 4-bit NF4, double quantization, fp16 compute (bitsandbytes) |
-| Hardware used for the timing study | one NVIDIA T4 (16 GB), batch size 1 |
+| Hardware used for the timing study | one NVIDIA T4 (16 GB), batch size 1, a fixed subset of 10 queries from each dataset |
 | Runs | each configuration was run once |
 
 Prompts follow the same system/user pattern in all six notebooks; only the information given to the model differs. Zero-Shot Direct, Zero-Shot CoT, One-Shot CoT and Tool Calling do not show the parameter names of the calculator to the model. RAG + CI gives retrieved calculator information, and MCP gives the registry entry, as a reference. In `05_tool_calling.ipynb`, `USE_TYPED_FIELD_SCHEMAS = False` (default).
@@ -143,7 +143,11 @@ Unlike the baselines, the MCP notebook runs the calculator on every correctly se
 
 ## Limits
 
-No larger model was run through the pipeline, no stricter-tolerance or several-seed analysis was done, confidence intervals exist only for MCP CSA, and no calculator-level validation with reference test cases was run. See *Limitations* and *Threats to Validity* in the paper.
+No larger model was run through the pipeline and no several-seed analysis was done. See *Limitations* and *Threats to Validity* in the paper.
+
+## Supplementary results
+
+`supplementary/Supplementary_per_calculator_results.xlsx` gives the per-calculator results of all seven models: end-to-end accuracy pooled over the three datasets with the 95% Wilson confidence interval (sheet *Pooled E2E*), and the counts and CSA, PEA, CCA and E2E per model, dataset and calculator (sheet *By dataset*). Calculators with fewer than 5 samples have wide intervals.
 
 ## License
 
